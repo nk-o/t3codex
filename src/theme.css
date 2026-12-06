@@ -83,10 +83,14 @@ li[data-thread-item] + li[data-thread-item] {
   gap: 8px;
   padding-inline: 8px;
   border-radius: 10px;
-  color: var(--sidebar-foreground);
+  color: var(--sidebar-muted-foreground) !important;
   font-size: 0.875rem;
   font-weight: 500;
   order: 1;
+}
+/* same text color as Search: muted, full strength on hover */
+[data-slot="sidebar-inner"] div:has(> div input[type="search"]):has(> div:last-child > button[aria-label]) > div:last-child > button[aria-label]:hover {
+  color: var(--sidebar-foreground) !important;
 }
 [data-slot="sidebar-inner"] div:has(> div input[type="search"]):has(> div:last-child > button[aria-label]) > div:last-child > button[aria-label]::after {
   content: attr(aria-label);
@@ -113,6 +117,13 @@ li[data-thread-item] + li[data-thread-item] {
 }
 [data-slot="sidebar-inner"] div:has(> div input[type="search"]):has(> div:last-child > button[aria-label]) > div:last-child > button[aria-label]:last-child::after {
   content: "New";
+}
+/* New's icon in the button's text color (the app recolors icons on hover) */
+[data-slot="sidebar-inner"] div:has(> div input[type="search"]):has(> div:last-child > button[aria-label]) > div:last-child > button[aria-label]:last-child > svg.lucide {
+  background-color: #ffffff !important;
+}
+.dark [data-slot="sidebar-inner"] div:has(> div input[type="search"]):has(> div:last-child > button[aria-label]) > div:last-child > button[aria-label]:last-child > svg.lucide {
+  background-color: #18181b !important;
 }
 /* Icons: replace the app's icons with Hugeicons, keeping the element */
 [data-slot="sidebar-inner"] div:has(> div input[type="search"]):has(> div:last-child > button[aria-label]) > div:first-child > svg.lucide:first-child,
