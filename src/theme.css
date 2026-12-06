@@ -150,6 +150,37 @@ li[data-thread-item] + li[data-thread-item] {
   --tuned-icon: url("__ICON_NEW__");
 }
 
+/* 2d. Thread row on hover: only the hover actions. Everything after the
+   title (time, model icon, status items) hides while the row is hovered;
+   items that hold a button stay. The title is the span with a text
+   direction (dir) attribute. */
+[data-thread-item] [data-sidebar-row]:hover span[dir] ~ :not(:has(button)) {
+  display: none !important;
+}
+
+/* 2e. Settle and Snooze: icon only, Hugeicons check-circle and alarm clock
+   (src/icons). Found by their English accessible names. */
+[data-thread-item] button[aria-label="Settle thread"] {
+  gap: 0 !important;
+  font-size: 0 !important;
+}
+[data-thread-item] :is(button[aria-label="Settle thread"], button[aria-label="Snooze thread"]) > svg.lucide {
+  width: 14px !important;
+  height: 14px !important;
+  background-color: currentColor;
+  -webkit-mask: var(--tuned-icon) center / 14px 14px no-repeat;
+  mask: var(--tuned-icon) center / 14px 14px no-repeat;
+}
+[data-thread-item] :is(button[aria-label="Settle thread"], button[aria-label="Snooze thread"]) > svg.lucide > * {
+  display: none;
+}
+[data-thread-item] button[aria-label="Settle thread"] > svg.lucide {
+  --tuned-icon: url("__ICON_SETTLE__");
+}
+[data-thread-item] button[aria-label="Snooze thread"] > svg.lucide {
+  --tuned-icon: url("__ICON_SNOOZE__");
+}
+
 /* --------------------------------------------------------------------------
    3. CHAT MESSAGES
    User bubble colors come from messageSurface / messageForeground roles
@@ -266,4 +297,67 @@ li[data-thread-item] + li[data-thread-item] {
 :root:not(.dark) [data-slot="composer-shell"] {
   --chat-composer-glass-surface: #ffffff !important;
   --glass-opacity: 100% !important;
+}
+
+/* --------------------------------------------------------------------------
+   7. SETTINGS
+   -------------------------------------------------------------------------- */
+/* 7a. Settings window: ring + the largest soft shadow instead of the stock
+   border and 40% shadow-2xl (desktop sizes; on phones it is full screen) */
+@media (min-width: 640px) {
+  [data-slot="dialog-popup"][data-app-modal] {
+    border-color: transparent !important;
+    box-shadow: var(--tuned-ring), var(--tuned-shadow-2xl) !important;
+  }
+}
+
+/* 7b. Settings cards: solid surface, hairline ring and a faint lift instead
+   of a translucent fill with a border */
+[data-slot="settings-group"] {
+  border-color: transparent !important;
+  border-radius: 14px !important;
+  background-color: var(--card) !important;
+  box-shadow: var(--tuned-ring), 0 1px 2px 0 rgb(0 0 0 / 4%), 0 2px 6px 0 rgb(0 0 0 / 2%) !important;
+}
+.dark [data-slot="settings-group"] {
+  box-shadow: var(--tuned-ring), 0 1px 2px 0 rgb(0 0 0 / 30%) !important;
+}
+
+/* 7c. Settings menu (Codex-like): dark labels and icons instead of grey,
+   rounder filled active row, quieter group headings */
+[data-settings-section] {
+  height: 32px !important;
+  gap: 10px !important;
+  border-radius: 10px !important;
+  color: var(--sidebar-foreground) !important;
+  font-weight: 400 !important;
+}
+[data-settings-section] > svg {
+  width: 16px !important;
+  height: 16px !important;
+  color: currentColor !important;
+  --control-icon-color: currentColor;
+}
+[data-settings-section]:hover {
+  background-color: var(--sidebar-row-hover) !important;
+}
+[data-settings-section][data-active="true"] {
+  background-color: var(--sidebar-row-active) !important;
+  font-weight: 500 !important;
+}
+h3[id^="settings-nav-group-"] {
+  padding-top: 4px;
+  font-size: 0.8125rem !important;
+  font-weight: 400 !important;
+  color: var(--sidebar-muted-foreground) !important;
+}
+
+/* 7d. Settings search: outlined pill (the main sidebar search is untouched;
+   it is a search field, this one a text field) */
+div:has(> svg.lucide:first-child):has(input[type="text"][role="combobox"][aria-autocomplete="list"]) {
+  height: 34px !important;
+  padding-inline: 12px !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 999px !important;
+  background-color: transparent !important;
 }

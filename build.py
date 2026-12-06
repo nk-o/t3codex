@@ -34,7 +34,7 @@ def data_uri(svg):
 
 def main():
     css = (ROOT / "src" / "theme.css").read_text()
-    for name in ("new", "search", "projects"):
+    for name in ("new", "search", "projects", "settle", "snooze"):
         icon = (ROOT / "src" / "icons" / f"{name}.svg").read_text()
         icon = re.sub(r"<!--.*?-->", "", icon, flags=re.S).strip()
         css = css.replace(f"__ICON_{name.upper()}__", data_uri(icon))
