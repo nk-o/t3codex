@@ -357,6 +357,14 @@ li[data-thread-item] + li[data-thread-item] {
   padding: 4px 12px 4px 4px !important;
   border-radius: var(--t3x-radius-pill) !important;
 }
+/* the app gives these rows no bottom space while the message above keeps
+   16px; match it so the line sits midway, and keep a run of calls tight */
+[data-timeline-row-kind="event"]:has([data-v2-item-type="subagent"]) {
+  padding-bottom: 16px;
+}
+[data-timeline-row-kind="event"]:has([data-v2-item-type="subagent"]):has(+ [data-timeline-row-kind="event"] [data-v2-item-type="subagent"]) {
+  padding-bottom: 0;
+}
 button[data-v2-item-type="subagent"]:hover {
   background-color: var(--t3x-event-hover) !important;
 }
@@ -421,10 +429,12 @@ button[data-v2-item-type="subagent"]:is(:hover, :focus-visible) > svg:last-child
   box-shadow: var(--t3x-composer-shadow) !important;
 }
 
-/* 3c. Buttons (attach, model, more, voice) and the context controls
-   (permissions such as Full access, machine, workspace): round, so the
-   hover fill is a circle or a pill, as in Codex */
+/* 3c. Buttons (attach, model, more, voice, Compact) and the context
+   controls (permissions such as Full access, machine, workspace): round,
+   so the hover fill is a circle or a pill, as in Codex */
 [data-chat-composer-form] :is([data-slot="button"], [data-slot="popover-trigger"], [data-slot="menu-trigger"]),
+[data-chat-composer-controls] button,
+[data-chat-composer-form] button[aria-pressed],
 [data-composer-context-control] {
   border-radius: var(--t3x-radius-pill) !important;
 }
