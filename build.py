@@ -1,20 +1,31 @@
 """Build t3codex.json, the file T3 Code imports, from src/.
 
-    python3 build.py
+    python3 build.py             write t3codex.json
+    python3 build.py --install   also publish it to T3 Code on this machine
+
+--install writes ~/.t3/userdata/themes/t3codex.json (or the directory given
+after the flag). T3 Code watches that directory and restyles open windows on
+every change; select the theme once with `t3 theme set t3codex`.
 
 src/theme.css    custom CSS, one commented section per area of the app
 src/colors.json  full light and dark palettes (T3 Code color roles)
+src/icons/       sidebar icons (Hugeicons), inlined into the CSS
 The sidebar header artwork is generated here and inlined into the CSS.
 """
 
 import json
 import math
 import pathlib
+import os
 import re
+import sys
+import tempfile
 import urllib.parse
 
 ROOT = pathlib.Path(__file__).parent
 MAX_CSS = 100_000  # T3 Code's limit for theme CSS
+THEME_ID = "t3codex"
+DEFAULT_THEMES_DIR = pathlib.Path.home() / ".t3" / "userdata" / "themes"
 
 
 def oklch_to_hex(L, C, H):
@@ -91,6 +102,10 @@ def main():
     css = (ROOT / "src" / "theme.css").read_text()
     css = css.replace("__ART_LIGHT__", data_uri(blueprint_svg(ART_LIGHT)))
     css = css.replace("__ART_DARK__", data_uri(blueprint_svg(ART_DARK)))
+    for name in ("new", "search", "projects"):
+        icon = (ROOT / "src" / "icons" / f"{name}.svg").read_text()
+        icon = re.sub(r"<!--.*?-->", "", icon, flags=re.S).strip()
+        css = css.replace(f"__ICON_{name.upper()}__", data_uri(icon))
     if "\\" in css:
         raise SystemExit("theme.css: T3 Code drops declarations that contain a backslash")
     if len(css) > MAX_CSS:
@@ -102,7 +117,7 @@ def main():
     colors = json.loads((ROOT / "src" / "colors.json").read_text())
     theme = {
         "version": 1,
-        "id": "t3codex",
+        "id": THEME_ID,
         "name": "t3codex",
         "appearance": "light",
         "canvas": colors["light"]["canvas"],
@@ -113,6 +128,25 @@ def main():
     }
     (ROOT / "t3codex.json").write_text(json.dumps(theme, indent=2) + "\n")
     print(f"t3codex.json written ({len(css)} characters of CSS)")
+
+    if "--install" in sys.argv:
+        args = sys.argv[sys.argv.index("--install") + 1 :]
+        themes_dir = pathlib.Path(args[0]).expanduser() if args else DEFAULT_THEMES_DIR
+        install(theme, themes_dir)
+
+
+def install(theme, themes_dir):
+    # A published theme takes its id from the file name.
+    published = {k: v for k, v in theme.items() if k != "id"}
+    themes_dir.mkdir(parents=True, exist_ok=True)
+    target = themes_dir / f"{THEME_ID}.json"
+    # Write then rename, so the watching server never reads half a file.
+    fd, tmp = tempfile.mkstemp(dir=themes_dir, prefix=f".{THEME_ID}.", suffix=".tmp")
+    with os.fdopen(fd, "w") as f:
+        f.write(json.dumps(published, indent=2) + "\n")
+    os.chmod(tmp, 0o644)
+    os.replace(tmp, target)
+    print(f"published to {target}")
 
 
 if __name__ == "__main__":
