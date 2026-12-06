@@ -1,51 +1,120 @@
 /* ==========================================================================
-   T3 Codex (t3codex): custom CSS on top of the stock T3 Code palette.
-   Colors live in the theme's color roles; this file only holds what roles
-   cannot express. Every section is independent: delete one to undo it.
+   T3 Codex (t3codex): custom CSS on top of the T3 Code color roles.
+
+   Most colors live in src/colors.json (T3 Code color roles, light and dark
+   side by side). This file holds what the roles cannot express. Every color
+   and shadow it uses, and every corner radius, is a token in section 0, so
+   a change never needs a hunt through the rules below.
+
+   Contents
+     0. Tokens: radii, then colors and shadows (light, then dark)
+     1. Sidebar: header, divider and rows, New / Search / Projects,
+        thread row hover, Settle and Snooze
+     2. Chat: your bubble, the agent's bubble, width, agent calls
+     3. Composer: card, buttons, send button
+     4. Floating surfaces: popovers and menus, dialogs, thread details card,
+        scroll-to-end button
+     5. Settings: window, cards, menu, search
+
+   Each section is independent: delete one to undo it.
    ========================================================================== */
 
-/* --------------------------------------------------------------------------
-   1. SIDEBAR: header
-   Custom themes get a version pill ("Nightly") in the sidebar header; hide it.
-   -------------------------------------------------------------------------- */
+
+/* ==========================================================================
+   0. TOKENS
+   ========================================================================== */
+:root {
+  /* Corner radii, one scale for the whole app. A surface that holds round
+     controls gets its radius from them: composer = button radius (14px)
+     + the gap around the buttons (10px). */
+  --t3x-radius-row: 10px;      /* sidebar and settings menu rows */
+  --t3x-radius-menu: 14px;     /* popovers, menus, hover cards */
+  --t3x-radius-card: 20px;     /* message bubbles, thread details card, settings cards */
+  --t3x-radius-composer: 24px; /* the composer card */
+  --t3x-radius-pill: 999px;    /* buttons in the composer, settings search */
+
+  /* Floating surfaces (reuse.sh/shadows): a hairline ring instead of a
+     border, plus two soft layers */
+  --t3x-ring: 0 0 0 0.5px rgb(0 0 0 / 8%);
+  --t3x-shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 4%), 0 2px 6px 0 rgb(0 0 0 / 2%);
+  --t3x-shadow-md: 0 2px 4px 0 rgb(0 0 0 / 4%), 0 8px 16px 0 rgb(0 0 0 / 5%);
+  --t3x-shadow-lg: 0 4px 8px 0 rgb(0 0 0 / 4%), 0 16px 32px 0 rgb(0 0 0 / 7%);
+  --t3x-shadow-2xl: 0 12px 24px 0 rgb(0 0 0 / 6%), 0 48px 96px 0 rgb(0 0 0 / 11%);
+
+  /* Sidebar: the filled New button */
+  --t3x-new: #18181b;
+  --t3x-new-hover: #2e2e33;
+  --t3x-new-text: #ffffff;
+
+  /* Chat: the agent's bubble (yours uses the messageSurface role) */
+  --t3x-agent-bubble: #f0f0f0;
+  --t3x-agent-outline: inset 0 0 0 1px rgb(0 0 0 / 5%);
+  --t3x-agent-text: #1d1d1f;
+  /* links and inline code inside your (dark) bubble */
+  --t3x-user-link-line: rgb(255 255 255 / 45%);
+  --t3x-user-code: rgb(255 255 255 / 14%);
+
+  /* Composer card */
+  --t3x-composer: #ffffff;
+  --t3x-composer-shadow: none;
+
+  /* Chat: agent call rows (hover fill) */
+  --t3x-event-hover: #f0f0f0;
+
+  /* Round floating button (scroll to end) */
+  --t3x-float: #ffffff;
+  --t3x-float-hover: #f7f7f7;
+}
+
+:root.dark {
+  /* Shadows need more weight on a dark canvas; the ring turns light */
+  --t3x-ring: 0 0 0 0.5px rgb(255 255 255 / 10%);
+  --t3x-shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 30%);
+  --t3x-shadow-md: 0 2px 4px 0 rgb(0 0 0 / 24%), 0 8px 16px 0 rgb(0 0 0 / 30%);
+  --t3x-shadow-lg: 0 4px 8px 0 rgb(0 0 0 / 24%), 0 16px 32px 0 rgb(0 0 0 / 40%);
+  --t3x-shadow-2xl: 0 12px 24px 0 rgb(0 0 0 / 32%), 0 48px 96px 0 rgb(0 0 0 / 56%);
+
+  --t3x-new: #ececee;
+  --t3x-new-hover: #ffffff;
+  --t3x-new-text: #18181b;
+
+  --t3x-agent-bubble: #242426;
+  --t3x-agent-outline: inset 0 0 0 1px rgb(255 255 255 / 5%);
+  --t3x-agent-text: #ececee;
+
+  --t3x-composer: #242426;
+  --t3x-composer-shadow: var(--t3x-ring), var(--t3x-shadow-md);
+
+  --t3x-event-hover: #262628;
+
+  --t3x-float: #2a2a2d;
+  --t3x-float-hover: #313134;
+}
+
+
+/* ==========================================================================
+   1. SIDEBAR
+   ========================================================================== */
+
+/* 1a. Header: custom themes get a version pill ("Nightly"); hide it */
 [data-slot="sidebar-inner"] [data-environment-identification="pill"] {
   display: none;
 }
 
-/* --------------------------------------------------------------------------
-   SHARED: shadow tokens (from reuse.sh/shadows: hairline ring + two soft layers)
-   Used by sections 4, 4b and 5. A ring replaces borders so edges stay crisp.
-   -------------------------------------------------------------------------- */
-:root {
-  --tuned-ring: 0 0 0 0.5px rgb(0 0 0 / 8%);
-  --tuned-shadow-md: 0 2px 4px 0 rgb(0 0 0 / 4%), 0 8px 16px 0 rgb(0 0 0 / 5%);
-  --tuned-shadow-lg: 0 4px 8px 0 rgb(0 0 0 / 4%), 0 16px 32px 0 rgb(0 0 0 / 7%);
-  --tuned-shadow-2xl: 0 12px 24px 0 rgb(0 0 0 / 6%), 0 48px 96px 0 rgb(0 0 0 / 11%);
-}
-:root.dark {
-  --tuned-ring: 0 0 0 0.5px rgb(255 255 255 / 12%);
-  --tuned-shadow-md: 0 2px 4px 0 rgb(0 0 0 / 24%), 0 8px 16px 0 rgb(0 0 0 / 30%);
-  --tuned-shadow-lg: 0 4px 8px 0 rgb(0 0 0 / 24%), 0 16px 32px 0 rgb(0 0 0 / 42%);
-  --tuned-shadow-2xl: 0 12px 24px 0 rgb(0 0 0 / 36%), 0 48px 96px 0 rgb(0 0 0 / 66%);
-}
-
-/* --------------------------------------------------------------------------
-   2. SIDEBAR: divider and rows
-   The divider uses the quiet sidebarBorder role instead of a tint of the
-   text color. Active/selected thread rows: plain fill, no ring, rounder.
-   Keyboard focus keeps its ring.
-   -------------------------------------------------------------------------- */
+/* 1b. Divider and rows. The divider uses the quiet sidebarBorder role
+   instead of a tint of the text color. Active and selected thread rows:
+   plain fill, no ring, rounder. Keyboard focus keeps its ring. */
 html[data-theme-id] [data-app-sidebar] {
   border-color: var(--sidebar-border) !important;
 }
 [data-slot="sidebar-inner"] [data-sidebar-row] {
-  border-radius: 10px !important;
+  border-radius: var(--t3x-radius-row) !important;
 }
 [data-thread-item] [data-sidebar-row]:not(:focus-visible) {
   box-shadow: none !important;
 }
 
-/* 2b. Thread list: 2px between threads (the app uses 2px padding on each
+/* 1c. Thread list: 2px between threads (the app uses 2px padding on each
    row plus a 1px list gap, about 5px) */
 li[data-thread-item] {
   padding-block: 0 !important;
@@ -54,12 +123,12 @@ li[data-thread-item] + li[data-thread-item] {
   margin-top: 1px;
 }
 
-/* 2c. Top of the sidebar as three rows, Grok-like: New (filled black),
-   Search, Projects. The app draws New thread and Projects as icons next to
-   Search; here the icon group dissolves into the row list and each icon
-   becomes a labelled row. Icons are Hugeicons (src/icons), drawn as masks
-   so they take the text color. Labels come from the buttons' accessible
-   names (Projects shows the chosen project), except New.
+/* 1d. Top of the sidebar as three rows, Grok-like: New (filled), Search,
+   Projects. The app draws New thread and Projects as icons next to Search;
+   here the icon group dissolves into the row list and each icon becomes a
+   labelled row. Icons are Hugeicons (src/icons), drawn as masks so they
+   take the text color. Labels come from the buttons' accessible names
+   (Projects shows the chosen project), except New.
    Found by structure (search field + icon group); if an update changes it,
    the app's own icons simply stay where they were.
    Row container: the div holding the search field and the icon group. */
@@ -74,7 +143,7 @@ li[data-thread-item] + li[data-thread-item] {
 /* Search row */
 [data-slot="sidebar-inner"] div:has(> div input[type="search"]):has(> div:last-child > button[aria-label]) > div:first-child {
   flex: 1 0 100%;
-  border-radius: 10px;
+  border-radius: var(--t3x-radius-row);
 }
 /* New and Projects rows */
 [data-slot="sidebar-inner"] div:has(> div input[type="search"]):has(> div:last-child > button[aria-label]) > div:last-child > button[aria-label] {
@@ -84,7 +153,7 @@ li[data-thread-item] + li[data-thread-item] {
   justify-content: flex-start;
   gap: 8px;
   padding-inline: 8px;
-  border-radius: 10px;
+  border-radius: var(--t3x-radius-row);
   color: var(--sidebar-muted-foreground) !important;
   font-size: 0.875rem;
   font-weight: 500;
@@ -104,28 +173,18 @@ li[data-thread-item] + li[data-thread-item] {
 /* New: first row, filled */
 [data-slot="sidebar-inner"] div:has(> div input[type="search"]):has(> div:last-child > button[aria-label]) > div:last-child > button[aria-label]:last-child {
   order: -1;
-  background-color: #18181b !important;
-  color: #ffffff !important;
+  background-color: var(--t3x-new) !important;
+  color: var(--t3x-new-text) !important;
 }
 [data-slot="sidebar-inner"] div:has(> div input[type="search"]):has(> div:last-child > button[aria-label]) > div:last-child > button[aria-label]:last-child:hover {
-  background-color: #2e2e33 !important;
-}
-.dark [data-slot="sidebar-inner"] div:has(> div input[type="search"]):has(> div:last-child > button[aria-label]) > div:last-child > button[aria-label]:last-child {
-  background-color: #f4f4f5 !important;
-  color: #18181b !important;
-}
-.dark [data-slot="sidebar-inner"] div:has(> div input[type="search"]):has(> div:last-child > button[aria-label]) > div:last-child > button[aria-label]:last-child:hover {
-  background-color: #ffffff !important;
+  background-color: var(--t3x-new-hover) !important;
 }
 [data-slot="sidebar-inner"] div:has(> div input[type="search"]):has(> div:last-child > button[aria-label]) > div:last-child > button[aria-label]:last-child::after {
   content: "New";
 }
 /* New's icon in the button's text color (the app recolors icons on hover) */
 [data-slot="sidebar-inner"] div:has(> div input[type="search"]):has(> div:last-child > button[aria-label]) > div:last-child > button[aria-label]:last-child > svg.lucide {
-  background-color: #ffffff !important;
-}
-.dark [data-slot="sidebar-inner"] div:has(> div input[type="search"]):has(> div:last-child > button[aria-label]) > div:last-child > button[aria-label]:last-child > svg.lucide {
-  background-color: #18181b !important;
+  background-color: var(--t3x-new-text) !important;
 }
 /* Icons: replace the app's icons with Hugeicons, keeping the element */
 [data-slot="sidebar-inner"] div:has(> div input[type="search"]):has(> div:last-child > button[aria-label]) > div:first-child > svg.lucide:first-child,
@@ -133,24 +192,24 @@ li[data-thread-item] + li[data-thread-item] {
   width: 16px !important;
   height: 16px !important;
   background-color: currentColor;
-  -webkit-mask: var(--tuned-icon) center / 16px 16px no-repeat;
-  mask: var(--tuned-icon) center / 16px 16px no-repeat;
+  -webkit-mask: var(--t3x-icon) center / 16px 16px no-repeat;
+  mask: var(--t3x-icon) center / 16px 16px no-repeat;
 }
 [data-slot="sidebar-inner"] div:has(> div input[type="search"]):has(> div:last-child > button[aria-label]) > div:first-child > svg.lucide:first-child > *,
 [data-slot="sidebar-inner"] div:has(> div input[type="search"]):has(> div:last-child > button[aria-label]) > div:last-child > button[aria-label] > svg.lucide > * {
   display: none;
 }
 [data-slot="sidebar-inner"] div:has(> div input[type="search"]):has(> div:last-child > button[aria-label]) > div:first-child > svg.lucide:first-child {
-  --tuned-icon: url("__ICON_SEARCH__");
+  --t3x-icon: url("__ICON_SEARCH__");
 }
 [data-slot="sidebar-inner"] div:has(> div input[type="search"]):has(> div:last-child > button[aria-label]) > div:last-child > button[aria-label]:first-child > svg.lucide {
-  --tuned-icon: url("__ICON_PROJECTS__");
+  --t3x-icon: url("__ICON_PROJECTS__");
 }
 [data-slot="sidebar-inner"] div:has(> div input[type="search"]):has(> div:last-child > button[aria-label]) > div:last-child > button[aria-label]:last-child > svg.lucide {
-  --tuned-icon: url("__ICON_NEW__");
+  --t3x-icon: url("__ICON_NEW__");
 }
 
-/* 2d. Thread row on hover: only the hover actions. Everything after the
+/* 1e. Thread row on hover: only the hover actions. Everything after the
    title (time, model icon, status items) hides while the row is hovered;
    items that hold a button stay. The title is the span with a text
    direction (dir) attribute. */
@@ -158,7 +217,7 @@ li[data-thread-item] + li[data-thread-item] {
   display: none !important;
 }
 
-/* 2e. Settle and Snooze: icon only, Hugeicons check-circle and alarm clock
+/* 1f. Settle and Snooze: icon only, Hugeicons check-circle and alarm clock
    (src/icons). Found by their English accessible names. */
 [data-thread-item] button[aria-label="Settle thread"] {
   gap: 0 !important;
@@ -168,25 +227,30 @@ li[data-thread-item] + li[data-thread-item] {
   width: 14px !important;
   height: 14px !important;
   background-color: currentColor;
-  -webkit-mask: var(--tuned-icon) center / 14px 14px no-repeat;
-  mask: var(--tuned-icon) center / 14px 14px no-repeat;
+  -webkit-mask: var(--t3x-icon) center / 14px 14px no-repeat;
+  mask: var(--t3x-icon) center / 14px 14px no-repeat;
 }
 [data-thread-item] :is(button[aria-label="Settle thread"], button[aria-label="Snooze thread"]) > svg.lucide > * {
   display: none;
 }
 [data-thread-item] button[aria-label="Settle thread"] > svg.lucide {
-  --tuned-icon: url("__ICON_SETTLE__");
+  --t3x-icon: url("__ICON_SETTLE__");
 }
 [data-thread-item] button[aria-label="Snooze thread"] > svg.lucide {
-  --tuned-icon: url("__ICON_SNOOZE__");
+  --t3x-icon: url("__ICON_SNOOZE__");
 }
 
-/* --------------------------------------------------------------------------
-   3. CHAT MESSAGES
-   User bubble colors come from messageSurface / messageForeground roles
-   (dark bubble, light text). Agent replies get a light grey bubble (Grok).
-   -------------------------------------------------------------------------- */
-/* 3a. User bubble: light text everywhere inside, readable links and code */
+
+/* ==========================================================================
+   2. CHAT
+   ========================================================================== */
+
+/* 2a. Your bubble: same corners as the agent's; colors come from the messageSurface / messageForeground
+   roles; keep that light text everywhere inside, with readable links and
+   inline code */
+[data-user-message-bubble] {
+  border-radius: var(--t3x-radius-card) !important;
+}
 [data-user-message-bubble],
 [data-user-message-bubble] .chat-markdown {
   color: var(--message-foreground) !important;
@@ -194,78 +258,200 @@ li[data-thread-item] + li[data-thread-item] {
 [data-user-message-bubble] a {
   color: inherit !important;
   text-decoration: underline;
-  text-decoration-color: rgb(255 255 255 / 0.45);
+  text-decoration-color: var(--t3x-user-link-line);
   text-underline-offset: 2px;
 }
 [data-user-message-bubble] :not(pre) > code {
-  background-color: rgb(255 255 255 / 0.14) !important;
+  background-color: var(--t3x-user-code) !important;
   border-color: transparent !important;
   color: inherit !important;
 }
 
-/* 3b. Agent reply bubble: Grok fill #f0f0f0 with a 1px inner outline */
-:root {
-  --tuned-agent-bubble: #f0f0f0;
-  --tuned-agent-outline: inset 0 0 0 1px rgb(0 0 0 / 5%);
-  --tuned-agent-text: #1d1d1f;
-}
-:root.dark {
-  --tuned-agent-bubble: #1c1c1e;
-  --tuned-agent-outline: inset 0 0 0 1px rgb(255 255 255 / 6%);
-  --tuned-agent-text: #f2f2f3;
-}
+/* 2b. The agent's reply in a bubble (Grok): soft fill, 1px inner outline */
 [data-message-role="assistant"] [data-thread-find-text] {
   width: fit-content;
-  max-width: 100%;
+  max-width: min(560px, 100%);
   padding: 10px 16px;
-  border-radius: 20px;
-  background-color: var(--tuned-agent-bubble);
-  box-shadow: var(--tuned-agent-outline);
-  color: var(--tuned-agent-text);
+  border-radius: var(--t3x-radius-card);
+  background-color: var(--t3x-agent-bubble);
+  box-shadow: var(--t3x-agent-outline);
+  color: var(--t3x-agent-text);
 }
 [data-message-role="assistant"] [data-thread-find-text] .chat-markdown {
-  color: var(--tuned-agent-text);
+  color: var(--t3x-agent-text);
 }
 
-/* 3b2. Agent reply footer (copy, fork, reply, time): the app spaces it wider
-   than the footer under your messages; match their 6px gap. The buttons
-   themselves stay as the app draws them (square, same as under yours). */
-[data-message-role="assistant"] [data-thread-find-text] ~ div {
-  gap: 6px;
+/* 2c. Message footers (time and buttons): beside the bubble, centered on
+   it, as in Grok, instead of on a line of their own. They drop below when
+   there is no room. Anything else in a message (cards, file lists,
+   images) keeps a full row. The buttons stay as the app draws them. */
+/* the agent's reply: footer on the right, spaced like yours: 2px between
+   the buttons, 8px before the time */
+[data-message-role="assistant"] div:has(> [data-thread-find-text]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 8px;
+}
+[data-message-role="assistant"] [data-thread-find-text] ~ * {
+  flex-basis: 100%;
+}
+[data-message-role="assistant"] [data-thread-find-text] ~ div:has(> button):not(:has(div)) {
+  flex: 0 0 auto;
+  gap: 2px !important;
+  margin-top: 0 !important;
+}
+[data-message-role="assistant"] [data-thread-find-text] ~ div:has(> button):not(:has(div)) > p {
+  margin-left: 6px;
+}
+/* yours: footer on the left, pinned to the bubble itself (CSS anchor
+   positioning), so images, file cards and labels in the same message keep
+   their places. This is what the app already does for grouped messages.
+   Below 37rem of message width the footer stays under the bubble. */
+[data-message-role="user"] div:has(> [data-user-message-bubble]) {
+  position: relative;
+  anchor-scope: --t3x-bubble;
+}
+[data-message-role="user"] [data-user-message-bubble] {
+  anchor-name: --t3x-bubble;
+}
+@container (min-width: 37rem) {
+  [data-message-role="user"] div:has(> [data-user-message-bubble]) > div:last-child:not([data-user-message-bubble]):has(button) {
+    position: absolute;
+    position-anchor: --t3x-bubble;
+    top: anchor(center);
+    right: calc(anchor(left) + 8px);
+    translate: 0 -50%;
+    width: max-content !important;
+    max-width: none !important;
+    padding-inline-end: 0 !important;
+  }
 }
 
-/* 3c. Bubble width (Grok: 560px; user right, agent left) and text size
-   (one pixel above the prompt font size chosen in Settings) */
+/* 2d. Bubble width (Grok: 560px; yours on the right, the agent's on the
+   left) and text size (one pixel above the prompt size chosen in Settings) */
 [data-user-message-bubble] {
   max-width: min(560px, 80%) !important;
-}
-[data-message-role="assistant"] [data-thread-find-text] {
-  max-width: min(560px, 100%);
 }
 [data-user-message-bubble] .chat-markdown,
 [data-message-role="assistant"] [data-thread-find-text] .chat-markdown {
   font-size: calc(var(--font-size-prompt, 0.875rem) + 1px) !important;
 }
 
-/* --------------------------------------------------------------------------
-   3d. CHAT WIDTH: "Comfortable" becomes 960px (Grok); Wide and Full keep
-   the app's own widths
-   -------------------------------------------------------------------------- */
+/* 2e. Chat width: "Comfortable" becomes 960px (Grok); Wide and Full keep
+   the app's own widths */
 :root:not([data-chat-width="wide"]):not([data-chat-width="full"]) {
   --chat-content-max-width: 60rem;
 }
 
-/* --------------------------------------------------------------------------
-   4. POPOVERS, MENUS, HOVER CARDS, TOASTS: ring + soft shadow, rounder
+
+/* 2f. Agent calls (a subagent or a delegated task) between messages: one
+   quiet centered line, like Grok's "Messaged" events, instead of a
+   full-width row with a second line of summary. The summary repeats what
+   it. On hover a round fill and the arrow appear; nothing moves. */
+[data-v2-item-type="subagent"] {
+  width: fit-content !important;
+  max-width: 100%;
+  margin: 5px auto;
+  gap: 8px !important;
+  padding: 4px 12px 4px 4px !important;
+  border-radius: var(--t3x-radius-pill) !important;
+}
+button[data-v2-item-type="subagent"]:hover {
+  background-color: var(--t3x-event-hover) !important;
+}
+/* agent icon: smaller, without the outlined disc */
+[data-v2-item-type="subagent"] > span[aria-hidden]:first-child {
+  width: 20px !important;
+  height: 20px !important;
+  border-color: transparent !important;
+  background-color: transparent !important;
+}
+/* title block: no stretching, summary line hidden */
+[data-v2-item-type="subagent"] > span:not([aria-hidden]):nth-child(2) {
+  flex: 0 1 auto !important;
+}
+[data-v2-item-type="subagent"] > span:not([aria-hidden]):nth-child(2) > span:last-child:not(:first-child) {
+  display: none !important;
+}
+[data-v2-item-type="subagent"] > span:not([aria-hidden]):nth-child(2) > span:first-child > span:first-child {
+  font-size: 0.8125rem !important;
+  font-weight: 400 !important;
+  color: var(--muted-foreground) !important;
+}
+button[data-v2-item-type="subagent"]:hover > span:not([aria-hidden]):nth-child(2) > span:first-child > span:first-child {
+  color: var(--foreground) !important;
+}
+/* arrow: its place is kept, it only fades in on hover */
+button[data-v2-item-type="subagent"] > svg:last-child {
+  opacity: 0;
+}
+button[data-v2-item-type="subagent"]:is(:hover, :focus-visible) > svg:last-child {
+  opacity: 1;
+}
+
+
+/* ==========================================================================
+   3. COMPOSER
+   ========================================================================== */
+
+/* 3a. Card: rounder, so its corners follow the round buttons inside
+   (the app draws its layers with rounded-2xl). A question card attached
+   above the composer keeps matching top corners. */
+[data-slot="composer-shell"]::before,
+[data-slot="composer-shell"] .rounded-2xl,
+[data-slot="composer-shell"] .rounded-2xl::before,
+[data-slot="composer-shell"] .rounded-2xl::after {
+  border-radius: var(--t3x-radius-composer) !important;
+}
+[data-slot="composer-shell"] [data-composer-banner-surface]::before {
+  border-top-left-radius: var(--t3x-radius-composer) !important;
+  border-top-right-radius: var(--t3x-radius-composer) !important;
+}
+
+/* 3b. Fill: a solid one instead of see-through glass. Swaps the composer's
+   glass color rather than painting a background, so the app still decides
+   where the card is (also with a question attached). In dark mode it also
+   lifts off the canvas with a ring and a soft shadow. */
+[data-slot="composer-shell"] {
+  --chat-composer-glass-surface: var(--t3x-composer) !important;
+  --glass-opacity: 100% !important;
+}
+.dark [data-slot="composer-host"] {
+  box-shadow: var(--t3x-composer-shadow) !important;
+}
+
+/* 3c. Buttons (attach, model, more, voice) and the context controls
+   (permissions such as Full access, machine, workspace): round, so the
+   hover fill is a circle or a pill, as in Codex */
+[data-chat-composer-form] :is([data-slot="button"], [data-slot="popover-trigger"], [data-slot="menu-trigger"]),
+[data-composer-context-control] {
+  border-radius: var(--t3x-radius-pill) !important;
+}
+
+/* 3d. Send (and stop) button: the size of the other buttons, thinner arrow */
+[data-chat-composer-form] button.rounded-full {
+  width: 28px !important;
+  height: 28px !important;
+}
+[data-chat-composer-form] button.rounded-full svg path {
+  stroke-width: 1.5;
+}
+
+
+/* ==========================================================================
+   4. FLOATING SURFACES
+   ========================================================================== */
+
+/* 4a. Popovers, menus, hover cards, toasts: ring + soft shadow, rounder.
    Covers every floating "glass" surface (thread hover card, menus, pickers,
-   selects, toasts) plus popover/menu slots. Inline panel popovers
-   (.shadow-none) stay flat.
-   -------------------------------------------------------------------------- */
+   selects, toasts) plus the popover and menu slots. Inline panel popovers
+   (.shadow-none) stay flat. */
 :is(.dropdown-glass, [data-slot="popover-popup"], [data-slot="menu-popup"],
     [data-slot="combobox-popup"], [data-slot="preview-card-popup"]):not(.shadow-none):not([data-thread-details-card]) {
   border-color: transparent !important;
-  border-radius: 14px !important;
-  box-shadow: var(--tuned-ring), var(--tuned-shadow-lg) !important;
+  border-radius: var(--t3x-radius-menu) !important;
+  box-shadow: var(--t3x-ring), var(--t3x-shadow-lg) !important;
 }
 :is(.dropdown-glass, [data-slot="popover-popup"], [data-slot="menu-popup"],
     [data-slot="combobox-popup"], [data-slot="preview-card-popup"]):not(.shadow-none)::before {
@@ -276,50 +462,79 @@ li[data-thread-item] + li[data-thread-item] {
    soft shadow instead of the stock border and 65% black drop shadow */
 .dialog-glass {
   border-color: transparent !important;
-  box-shadow: var(--tuned-ring), var(--tuned-shadow-2xl) !important;
+  box-shadow: var(--t3x-ring), var(--t3x-shadow-2xl) !important;
 }
 
-/* --------------------------------------------------------------------------
-   5. RIGHT THREAD DETAILS CARD: ring + soft shadow instead of the outline
-   -------------------------------------------------------------------------- */
+/* 4c. Thread details card on the right: card corners, ring + soft shadow
+   instead of the outline */
 [data-thread-details-card] {
   border-color: transparent !important;
-  box-shadow: var(--tuned-ring), var(--tuned-shadow-md) !important;
+  border-radius: var(--t3x-radius-card) !important;
+  box-shadow: var(--t3x-ring), var(--t3x-shadow-md) !important;
 }
 
-/* --------------------------------------------------------------------------
-   6. COMPOSER: solid white card (light mode)
-   Swaps the composer's glass color instead of painting a background, so the
-   app still decides where the card is (also with a question attached).
-   -------------------------------------------------------------------------- */
-:root:not(.dark) [data-slot="composer-shell"] {
-  --chat-composer-glass-surface: #ffffff !important;
-  --glass-opacity: 100% !important;
+
+/* 4d. Scroll-to-end button: a solid round button with a thin arrow, as in
+   Codex, instead of a glass pill with a label. Same size and arrow as the
+   send button (src/icons/scroll-down.svg). The label stays for screen
+   readers; only its text is hidden. */
+[data-scroll-to-end] {
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  gap: 0 !important;
+  border-color: transparent !important;
+  border-radius: var(--t3x-radius-pill) !important;
+  font-size: 0 !important;
+  color: var(--foreground) !important;
+  background: var(--t3x-float) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: var(--t3x-ring), var(--t3x-shadow-md) !important;
+}
+[data-scroll-to-end]:hover {
+  background: var(--t3x-float-hover) !important;
+}
+[data-scroll-to-end]::before {
+  display: none !important;
+}
+[data-scroll-to-end] > :not(svg) {
+  display: none !important;
+}
+[data-scroll-to-end] > svg {
+  width: 14px !important;
+  height: 14px !important;
+  background-color: currentColor;
+  -webkit-mask: url("__ICON_SCROLL_DOWN__") center / 14px 14px no-repeat;
+  mask: url("__ICON_SCROLL_DOWN__") center / 14px 14px no-repeat;
+}
+[data-scroll-to-end] > svg > * {
+  display: none;
 }
 
-/* --------------------------------------------------------------------------
-   7. SETTINGS
-   -------------------------------------------------------------------------- */
-/* 7a. Settings window: ring + the largest soft shadow instead of the stock
+
+/* ==========================================================================
+   5. SETTINGS
+   ========================================================================== */
+
+/* 5a. Settings window: ring + the largest soft shadow instead of the stock
    border and 40% shadow-2xl (desktop sizes; on phones it is full screen) */
 @media (min-width: 640px) {
   [data-slot="dialog-popup"][data-app-modal] {
     border-color: transparent !important;
-    box-shadow: var(--tuned-ring), var(--tuned-shadow-2xl) !important;
+    box-shadow: var(--t3x-ring), var(--t3x-shadow-2xl) !important;
   }
 }
 
-/* 7b. Settings cards: solid surface, hairline ring and a faint lift instead
-   of a translucent fill with a border. Only real cards (the ones the app
-   draws with a border); groups laid flat inside a panel stay flat. */
+/* 5b. Cards: solid surface, hairline ring and a faint lift instead of a
+   translucent fill with a border. Only real cards (the ones the app draws
+   with a border); groups laid flat inside a panel stay flat. */
 [data-slot="settings-group"].border {
   border-color: transparent !important;
-  border-radius: 14px !important;
+  border-radius: var(--t3x-radius-card) !important;
   background-color: var(--card) !important;
-  box-shadow: var(--tuned-ring), 0 1px 2px 0 rgb(0 0 0 / 4%), 0 2px 6px 0 rgb(0 0 0 / 2%) !important;
-}
-.dark [data-slot="settings-group"].border {
-  box-shadow: var(--tuned-ring), 0 1px 2px 0 rgb(0 0 0 / 30%) !important;
+  box-shadow: var(--t3x-ring), var(--t3x-shadow-sm) !important;
 }
 /* A card inside another card (provider details) sits edge to edge in its
    pane; draw it flat so it reads as a section, not a card without margins. */
@@ -330,12 +545,12 @@ li[data-thread-item] + li[data-thread-item] {
   box-shadow: none !important;
 }
 
-/* 7c. Settings menu (Codex-like): dark labels and icons instead of grey,
+/* 5c. Menu (Codex-like): full-strength labels and icons instead of grey,
    rounder filled active row, quieter group headings */
 [data-settings-section] {
   height: 32px !important;
   gap: 10px !important;
-  border-radius: 10px !important;
+  border-radius: var(--t3x-radius-row) !important;
   color: var(--sidebar-foreground) !important;
   font-weight: 400 !important;
 }
@@ -359,12 +574,12 @@ h3[id^="settings-nav-group-"] {
   color: var(--sidebar-muted-foreground) !important;
 }
 
-/* 7d. Settings search: outlined pill (the main sidebar search is untouched;
-   it is a search field, this one a text field) */
+/* 5d. Search: outlined pill (the main sidebar search is untouched; it is a
+   search field, this one a text field) */
 div:has(> svg.lucide:first-child):has(input[type="text"][role="combobox"][aria-autocomplete="list"]) {
   height: 34px !important;
   padding-inline: 12px !important;
   border: 1px solid var(--border) !important;
-  border-radius: 999px !important;
+  border-radius: var(--t3x-radius-pill) !important;
   background-color: transparent !important;
 }

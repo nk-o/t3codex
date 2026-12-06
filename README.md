@@ -19,7 +19,7 @@ To update, download the file again and import it the same way.
 
 ## Make it yours
 
-Change `src/theme.css` (every part is labelled) or the colors in `src/colors.json`, then run:
+Change `src/theme.css` (every part is labelled; colors, shadows and corner radii sit at the top) or the colors in `src/colors.json` (each one is a `[light, dark]` pair), then run:
 
 ```sh
 python3 build.py --install
