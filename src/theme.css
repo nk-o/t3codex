@@ -228,12 +228,10 @@ li[data-thread-item] + li[data-thread-item] {
 }
 
 /* 3b2. Agent reply footer (copy, fork, reply, time): the app spaces it wider
-   than the footer under your messages; match yours (6px, compact buttons) */
+   than the footer under your messages; match their 6px gap. The buttons
+   themselves stay as the app draws them (square, same as under yours). */
 [data-message-role="assistant"] [data-thread-find-text] ~ div {
   gap: 6px;
-}
-[data-message-role="assistant"] [data-thread-find-text] ~ div [data-slot="button"] {
-  padding-inline: 4px !important;
 }
 
 /* 3c. Bubble width (Grok: 560px; user right, agent left) and text size
