@@ -14,17 +14,19 @@
 
 /* --------------------------------------------------------------------------
    SHARED: shadow tokens (from reuse.sh/shadows: hairline ring + two soft layers)
-   Used by sections 4 and 5. A ring replaces borders so edges stay crisp.
+   Used by sections 4, 4b and 5. A ring replaces borders so edges stay crisp.
    -------------------------------------------------------------------------- */
 :root {
   --tuned-ring: 0 0 0 0.5px rgb(0 0 0 / 8%);
   --tuned-shadow-md: 0 2px 4px 0 rgb(0 0 0 / 4%), 0 8px 16px 0 rgb(0 0 0 / 5%);
   --tuned-shadow-lg: 0 4px 8px 0 rgb(0 0 0 / 4%), 0 16px 32px 0 rgb(0 0 0 / 7%);
+  --tuned-shadow-2xl: 0 12px 24px 0 rgb(0 0 0 / 6%), 0 48px 96px 0 rgb(0 0 0 / 11%);
 }
 :root.dark {
   --tuned-ring: 0 0 0 0.5px rgb(255 255 255 / 12%);
   --tuned-shadow-md: 0 2px 4px 0 rgb(0 0 0 / 24%), 0 8px 16px 0 rgb(0 0 0 / 30%);
   --tuned-shadow-lg: 0 4px 8px 0 rgb(0 0 0 / 24%), 0 16px 32px 0 rgb(0 0 0 / 42%);
+  --tuned-shadow-2xl: 0 12px 24px 0 rgb(0 0 0 / 36%), 0 48px 96px 0 rgb(0 0 0 / 66%);
 }
 
 /* --------------------------------------------------------------------------
@@ -239,6 +241,13 @@ li[data-thread-item] + li[data-thread-item] {
 :is(.dropdown-glass, [data-slot="popover-popup"], [data-slot="menu-popup"],
     [data-slot="combobox-popup"], [data-slot="preview-card-popup"]):not(.shadow-none)::before {
   border-radius: inherit !important;
+}
+
+/* 4b. Dialogs and the command palette (glass dialogs): ring + the largest
+   soft shadow instead of the stock border and 65% black drop shadow */
+.dialog-glass {
+  border-color: transparent !important;
+  box-shadow: var(--tuned-ring), var(--tuned-shadow-2xl) !important;
 }
 
 /* --------------------------------------------------------------------------
