@@ -1,0 +1,228 @@
+/* ==========================================================================
+   t3codex: custom CSS on top of the stock T3 Code palette.
+   Colors live in the theme's color roles; this file only holds what roles
+   cannot express. Every section is independent: delete one to undo it.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. SIDEBAR: header artwork
+   T3 Code draws its blueprint header only for built-in themes and shows a
+   version pill for custom ones. This redraws the same artwork (stock colors)
+   behind the top of the sidebar and restores the light-on-art header text.
+   -------------------------------------------------------------------------- */
+[data-slot="sidebar-inner"] {
+  position: relative;
+  isolation: isolate;
+}
+[data-slot="sidebar-inner"]::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 80px;
+  z-index: -1;
+  pointer-events: none;
+  background: url("__ART_LIGHT__") left top / auto 80px no-repeat;
+  -webkit-mask-image: linear-gradient(#000 0% 55%, transparent 92%);
+  mask-image: linear-gradient(#000 0% 55%, transparent 92%);
+}
+.dark [data-slot="sidebar-inner"]::before {
+  background-image: url("__ART_DARK__");
+}
+
+/* Version pill that replaces the artwork in custom themes */
+[data-slot="sidebar-inner"] [data-environment-identification="pill"] {
+  display: none;
+}
+
+/* Header text and buttons sitting on the artwork (desktop app header row) */
+[data-slot="sidebar-inner"] .drag-region a {
+  color: #fff !important;
+}
+[data-slot="sidebar-inner"] .drag-region a span span {
+  color: rgb(255 255 255 / 0.72) !important;
+}
+[data-slot="sidebar-inner"] .drag-region [data-slot="button"],
+html:has([data-slot="sidebar"][data-state="expanded"]) [data-slot="sidebar-trigger"] {
+  --control-icon-color: currentColor;
+  color: rgb(255 255 255 / 0.9) !important;
+  border-color: transparent !important;
+  background-color: transparent !important;
+}
+[data-slot="sidebar-inner"] .drag-region [data-slot="button"]:is(:hover, [data-pressed]),
+html:has([data-slot="sidebar"][data-state="expanded"]) [data-slot="sidebar-trigger"]:is(:hover, [data-pressed]) {
+  color: #fff !important;
+  background-color: rgb(255 255 255 / 0.12) !important;
+}
+[data-slot="sidebar-inner"] .drag-region [data-slot="button"]:disabled {
+  color: rgb(255 255 255 / 0.45) !important;
+}
+
+/* --------------------------------------------------------------------------
+   SHARED: shadow tokens (from reuse.sh/shadows: hairline ring + two soft layers)
+   Used by sections 4 and 5. A ring replaces borders so edges stay crisp.
+   -------------------------------------------------------------------------- */
+:root {
+  --tuned-ring: 0 0 0 0.5px rgb(0 0 0 / 8%);
+  --tuned-shadow-md: 0 2px 4px 0 rgb(0 0 0 / 4%), 0 8px 16px 0 rgb(0 0 0 / 5%);
+  --tuned-shadow-lg: 0 4px 8px 0 rgb(0 0 0 / 4%), 0 16px 32px 0 rgb(0 0 0 / 7%);
+}
+:root.dark {
+  --tuned-ring: 0 0 0 0.5px rgb(255 255 255 / 12%);
+  --tuned-shadow-md: 0 2px 4px 0 rgb(0 0 0 / 24%), 0 8px 16px 0 rgb(0 0 0 / 30%);
+  --tuned-shadow-lg: 0 4px 8px 0 rgb(0 0 0 / 24%), 0 16px 32px 0 rgb(0 0 0 / 42%);
+}
+
+/* --------------------------------------------------------------------------
+   2. SIDEBAR: divider and rows
+   The divider uses the quiet sidebarBorder role instead of a tint of the
+   text color. Active/selected thread rows: plain fill, no ring, rounder.
+   Keyboard focus keeps its ring.
+   -------------------------------------------------------------------------- */
+html[data-theme-id] [data-app-sidebar] {
+  border-color: var(--sidebar-border) !important;
+}
+[data-slot="sidebar-inner"] [data-sidebar-row] {
+  border-radius: 10px !important;
+}
+[data-thread-item] [data-sidebar-row]:not(:focus-visible) {
+  box-shadow: none !important;
+}
+
+/* 2b. "New thread" and "Projects" icons next to Search become full-width
+   labelled rows under it (Codex-like). The label is the button's own
+   accessible name, so it follows the app language and the chosen project.
+   Found by structure (search field + icon group); if an update changes it,
+   the icons simply stay where they were. */
+[data-slot="sidebar-inner"] div:has(> div input[type="search"]):has(> div:last-child > button[aria-label]) {
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+[data-slot="sidebar-inner"] div:has(> div input[type="search"]):has(> div:last-child > button[aria-label]) > div:last-child {
+  flex: 1 0 100%;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+}
+[data-slot="sidebar-inner"] div:has(> div input[type="search"]):has(> div:last-child > button[aria-label]) > div:last-child > button[aria-label] {
+  width: 100% !important;
+  height: 32px !important;
+  justify-content: flex-start;
+  gap: 8px;
+  padding-inline: 8px;
+  border-radius: 10px;
+  color: var(--sidebar-foreground);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+[data-slot="sidebar-inner"] div:has(> div input[type="search"]):has(> div:last-child > button[aria-label]) > div:last-child > button[aria-label]::after {
+  content: attr(aria-label);
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+[data-slot="sidebar-inner"] div:has(> div input[type="search"]):has(> div:last-child > button[aria-label]) > div:last-child > button[aria-label]:last-child {
+  order: -1;
+}
+
+/* --------------------------------------------------------------------------
+   3. CHAT MESSAGES
+   User bubble colors come from messageSurface / messageForeground roles
+   (dark bubble, light text). Agent replies get a light grey bubble (Grok).
+   -------------------------------------------------------------------------- */
+/* 3a. User bubble: light text everywhere inside, readable links and code */
+[data-user-message-bubble],
+[data-user-message-bubble] .chat-markdown {
+  color: var(--message-foreground) !important;
+}
+[data-user-message-bubble] a {
+  color: inherit !important;
+  text-decoration: underline;
+  text-decoration-color: rgb(255 255 255 / 0.45);
+  text-underline-offset: 2px;
+}
+[data-user-message-bubble] :not(pre) > code {
+  background-color: rgb(255 255 255 / 0.14) !important;
+  border-color: transparent !important;
+  color: inherit !important;
+}
+
+/* 3b. Agent reply bubble: Grok fill #f0f0f0 with a 1px inner outline */
+:root {
+  --tuned-agent-bubble: #f0f0f0;
+  --tuned-agent-outline: inset 0 0 0 1px rgb(0 0 0 / 5%);
+  --tuned-agent-text: #1d1d1f;
+}
+:root.dark {
+  --tuned-agent-bubble: #1c1c1e;
+  --tuned-agent-outline: inset 0 0 0 1px rgb(255 255 255 / 6%);
+  --tuned-agent-text: #f2f2f3;
+}
+[data-message-role="assistant"] [data-thread-find-text] {
+  width: fit-content;
+  max-width: 100%;
+  padding: 10px 16px;
+  border-radius: 20px;
+  background-color: var(--tuned-agent-bubble);
+  box-shadow: var(--tuned-agent-outline);
+  color: var(--tuned-agent-text);
+}
+[data-message-role="assistant"] [data-thread-find-text] .chat-markdown {
+  color: var(--tuned-agent-text);
+}
+
+/* 3c. Bubble width (Grok: 560px; user right, agent left) and text size
+   (one pixel above the prompt font size chosen in Settings) */
+[data-user-message-bubble] {
+  max-width: min(560px, 80%) !important;
+}
+[data-message-role="assistant"] [data-thread-find-text] {
+  max-width: min(560px, 100%);
+}
+[data-user-message-bubble] .chat-markdown,
+[data-message-role="assistant"] [data-thread-find-text] .chat-markdown {
+  font-size: calc(var(--font-size-prompt, 0.875rem) + 1px) !important;
+}
+
+/* --------------------------------------------------------------------------
+   3d. CHAT WIDTH: "Comfortable" becomes 960px (Grok); Wide and Full keep
+   the app's own widths
+   -------------------------------------------------------------------------- */
+:root:not([data-chat-width="wide"]):not([data-chat-width="full"]) {
+  --chat-content-max-width: 60rem;
+}
+
+/* --------------------------------------------------------------------------
+   4. POPOVERS, MENUS, HOVER CARDS, TOASTS: ring + soft shadow, rounder
+   Covers every floating "glass" surface (thread hover card, menus, pickers,
+   selects, toasts) plus popover/menu slots. Inline panel popovers
+   (.shadow-none) stay flat.
+   -------------------------------------------------------------------------- */
+:is(.dropdown-glass, [data-slot="popover-popup"], [data-slot="menu-popup"],
+    [data-slot="combobox-popup"], [data-slot="preview-card-popup"]):not(.shadow-none):not([data-thread-details-card]) {
+  border-color: transparent !important;
+  border-radius: 14px !important;
+  box-shadow: var(--tuned-ring), var(--tuned-shadow-lg) !important;
+}
+:is(.dropdown-glass, [data-slot="popover-popup"], [data-slot="menu-popup"],
+    [data-slot="combobox-popup"], [data-slot="preview-card-popup"]):not(.shadow-none)::before {
+  border-radius: inherit !important;
+}
+
+/* --------------------------------------------------------------------------
+   5. RIGHT THREAD DETAILS CARD: ring + soft shadow instead of the outline
+   -------------------------------------------------------------------------- */
+[data-thread-details-card] {
+  border-color: transparent !important;
+  box-shadow: var(--tuned-ring), var(--tuned-shadow-md) !important;
+}
+
+/* --------------------------------------------------------------------------
+   6. COMPOSER: solid white card (light mode)
+   Swaps the composer's glass color instead of painting a background, so the
+   app still decides where the card is (also with a question attached).
+   -------------------------------------------------------------------------- */
+:root:not(.dark) [data-slot="composer-shell"] {
+  --chat-composer-glass-surface: #ffffff !important;
+  --glass-opacity: 100% !important;
+}
