@@ -1,38 +1,31 @@
 # t3codex
 
-A light, quiet theme for [T3 Code](https://github.com/pingdotgg/t3code), inspired by the Codex and Grok desktop apps. It keeps the stock T3 Code palette and changes only what makes the app feel calmer:
+A calm, light theme for [T3 Code](https://github.com/pingdotgg/t3code), in the spirit of the Codex and Grok apps.
 
-- Light grey sidebar with filled, rounded hover and active rows, tight thread list and a quiet divider
-- New (filled), Search and Projects as rows at the top of the sidebar, with [Hugeicons](https://hugeicons.com) icons
-- Chat bubbles: a dark bubble for your messages and a light grey bubble for agent replies, both up to 560px wide and slightly larger text
-- "Comfortable" chat width set to 960px ("Wide" and "Full" are unchanged)
-- Menus, popovers, hover cards and the thread details card with a hairline ring and soft layered shadows (after [reuse.sh/shadows](https://reuse.sh/shadows))
-- Solid white composer
-
-Works in light and dark mode.
+- A soft grey sidebar with a filled **New** button
+- Chat bubbles: yours dark, the agent's light grey
+- Gentle shadows on menus, popovers and dialogs
+- Cleaner settings
+- Works in light and dark mode
 
 ## Install
 
-Live, from a checkout (changes apply as soon as you build):
+1. Download [`t3codex.json`](./t3codex.json).
+2. In T3 Code, open **Settings → Appearance**, add a theme and pick the file.
+
+To update, download the file again and import it the same way.
+
+## Make it yours
+
+Change `src/theme.css` (every part is labelled) or the colors in `src/colors.json`, then run:
 
 ```sh
-python3 build.py --install   # publishes to ~/.t3/userdata/themes/t3codex.json
-t3 theme set t3codex         # once: make it this machine's theme
+python3 build.py --install
+t3 theme set t3codex   # first time only
 ```
 
-T3 Code watches its themes folder, so every later `python3 build.py --install` restyles open windows without a restart.
-
-Or as a file: download [`t3codex.json`](./t3codex.json), then in T3 Code open **Settings → Appearance**, add a theme and choose the file. Re-import it to update.
-
-## Edit
-
-- `src/theme.css` holds the custom CSS. Each section has a comment naming the part of the app it styles; delete a section to get the stock look back for that part.
-- `src/colors.json` holds the full light and dark palettes, using T3 Code's color roles.
-- `src/icons/` holds the sidebar icons (Hugeicons, MIT).
-- `python3 build.py` writes `t3codex.json`; add `--install` to publish it to T3 Code. It needs only Python 3.
-
-The CSS prefers T3 Code's documented stable selectors and color roles, so app updates should not break it. The rows at the top of the sidebar rely on page structure; if an update changes it, they fall back to the stock look.
+T3 Code picks up every change right away, no restart needed. If you imported the theme by hand before, remove that copy in Settings → Appearance first.
 
 ## License
 
-[MIT](./LICENSE). Icons from [Hugeicons](https://www.npmjs.com/package/@hugeicons/core-free-icons) free set, MIT.
+[MIT](./LICENSE). Icons by [Hugeicons](https://hugeicons.com).
