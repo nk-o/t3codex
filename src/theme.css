@@ -5,56 +5,11 @@
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
-   1. SIDEBAR: header artwork
-   T3 Code draws its blueprint header only for built-in themes and shows a
-   version pill for custom ones. This redraws the same artwork (stock colors)
-   behind the top of the sidebar and restores the light-on-art header text.
+   1. SIDEBAR: header
+   Custom themes get a version pill ("Nightly") in the sidebar header; hide it.
    -------------------------------------------------------------------------- */
-[data-slot="sidebar-inner"] {
-  position: relative;
-  isolation: isolate;
-}
-[data-slot="sidebar-inner"]::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 80px;
-  z-index: -1;
-  pointer-events: none;
-  background: url("__ART_LIGHT__") left top / auto 80px no-repeat;
-  -webkit-mask-image: linear-gradient(#000 0% 55%, transparent 92%);
-  mask-image: linear-gradient(#000 0% 55%, transparent 92%);
-}
-.dark [data-slot="sidebar-inner"]::before {
-  background-image: url("__ART_DARK__");
-}
-
-/* Version pill that replaces the artwork in custom themes */
 [data-slot="sidebar-inner"] [data-environment-identification="pill"] {
   display: none;
-}
-
-/* Header text and buttons sitting on the artwork (desktop app header row) */
-[data-slot="sidebar-inner"] .drag-region a {
-  color: #fff !important;
-}
-[data-slot="sidebar-inner"] .drag-region a span span {
-  color: rgb(255 255 255 / 0.72) !important;
-}
-[data-slot="sidebar-inner"] .drag-region [data-slot="button"],
-html:has([data-slot="sidebar"][data-state="expanded"]) [data-slot="sidebar-trigger"] {
-  --control-icon-color: currentColor;
-  color: rgb(255 255 255 / 0.9) !important;
-  border-color: transparent !important;
-  background-color: transparent !important;
-}
-[data-slot="sidebar-inner"] .drag-region [data-slot="button"]:is(:hover, [data-pressed]),
-html:has([data-slot="sidebar"][data-state="expanded"]) [data-slot="sidebar-trigger"]:is(:hover, [data-pressed]) {
-  color: #fff !important;
-  background-color: rgb(255 255 255 / 0.12) !important;
-}
-[data-slot="sidebar-inner"] .drag-region [data-slot="button"]:disabled {
-  color: rgb(255 255 255 / 0.45) !important;
 }
 
 /* --------------------------------------------------------------------------
