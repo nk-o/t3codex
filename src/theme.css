@@ -88,22 +88,40 @@ html[data-theme-id] [data-app-sidebar] {
   box-shadow: none !important;
 }
 
-/* 2b. "New thread" and "Projects" icons next to Search become full-width
-   labelled rows under it (Codex-like). The label is the button's own
-   accessible name, so it follows the app language and the chosen project.
+/* 2b. Thread list: 2px between threads (the app uses 2px padding on each
+   row plus a 1px list gap, about 5px) */
+li[data-thread-item] {
+  padding-block: 0 !important;
+}
+li[data-thread-item] + li[data-thread-item] {
+  margin-top: 1px;
+}
+
+/* 2c. Top of the sidebar as three rows, Grok-like: New (filled black),
+   Search, Projects. The app draws New thread and Projects as icons next to
+   Search; here the icon group dissolves into the row list and each icon
+   becomes a labelled row. Icons are Hugeicons (src/icons), drawn as masks
+   so they take the text color. Labels come from the buttons' accessible
+   names (Projects shows the chosen project), except New.
    Found by structure (search field + icon group); if an update changes it,
-   the icons simply stay where they were. */
+   the app's own icons simply stay where they were.
+   Row container: the div holding the search field and the icon group. */
 [data-slot="sidebar-inner"] div:has(> div input[type="search"]):has(> div:last-child > button[aria-label]) {
   flex-wrap: wrap;
   row-gap: 2px;
 }
+/* icon group: let its two buttons become rows of the container */
 [data-slot="sidebar-inner"] div:has(> div input[type="search"]):has(> div:last-child > button[aria-label]) > div:last-child {
-  flex: 1 0 100%;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 2px;
+  display: contents;
 }
+/* Search row */
+[data-slot="sidebar-inner"] div:has(> div input[type="search"]):has(> div:last-child > button[aria-label]) > div:first-child {
+  flex: 1 0 100%;
+  border-radius: 10px;
+}
+/* New and Projects rows */
 [data-slot="sidebar-inner"] div:has(> div input[type="search"]):has(> div:last-child > button[aria-label]) > div:last-child > button[aria-label] {
+  flex: 1 0 100%;
   width: 100% !important;
   height: 32px !important;
   justify-content: flex-start;
@@ -113,6 +131,7 @@ html[data-theme-id] [data-app-sidebar] {
   color: var(--sidebar-foreground);
   font-size: 0.875rem;
   font-weight: 500;
+  order: 1;
 }
 [data-slot="sidebar-inner"] div:has(> div input[type="search"]):has(> div:last-child > button[aria-label]) > div:last-child > button[aria-label]::after {
   content: attr(aria-label);
@@ -121,8 +140,46 @@ html[data-theme-id] [data-app-sidebar] {
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+/* New: first row, filled */
 [data-slot="sidebar-inner"] div:has(> div input[type="search"]):has(> div:last-child > button[aria-label]) > div:last-child > button[aria-label]:last-child {
   order: -1;
+  background-color: #18181b !important;
+  color: #ffffff !important;
+}
+[data-slot="sidebar-inner"] div:has(> div input[type="search"]):has(> div:last-child > button[aria-label]) > div:last-child > button[aria-label]:last-child:hover {
+  background-color: #2e2e33 !important;
+}
+.dark [data-slot="sidebar-inner"] div:has(> div input[type="search"]):has(> div:last-child > button[aria-label]) > div:last-child > button[aria-label]:last-child {
+  background-color: #f4f4f5 !important;
+  color: #18181b !important;
+}
+.dark [data-slot="sidebar-inner"] div:has(> div input[type="search"]):has(> div:last-child > button[aria-label]) > div:last-child > button[aria-label]:last-child:hover {
+  background-color: #ffffff !important;
+}
+[data-slot="sidebar-inner"] div:has(> div input[type="search"]):has(> div:last-child > button[aria-label]) > div:last-child > button[aria-label]:last-child::after {
+  content: "New";
+}
+/* Icons: replace the app's icons with Hugeicons, keeping the element */
+[data-slot="sidebar-inner"] div:has(> div input[type="search"]):has(> div:last-child > button[aria-label]) > div:first-child > svg.lucide:first-child,
+[data-slot="sidebar-inner"] div:has(> div input[type="search"]):has(> div:last-child > button[aria-label]) > div:last-child > button[aria-label] > svg.lucide {
+  width: 16px !important;
+  height: 16px !important;
+  background-color: currentColor;
+  -webkit-mask: var(--tuned-icon) center / 16px 16px no-repeat;
+  mask: var(--tuned-icon) center / 16px 16px no-repeat;
+}
+[data-slot="sidebar-inner"] div:has(> div input[type="search"]):has(> div:last-child > button[aria-label]) > div:first-child > svg.lucide:first-child > *,
+[data-slot="sidebar-inner"] div:has(> div input[type="search"]):has(> div:last-child > button[aria-label]) > div:last-child > button[aria-label] > svg.lucide > * {
+  display: none;
+}
+[data-slot="sidebar-inner"] div:has(> div input[type="search"]):has(> div:last-child > button[aria-label]) > div:first-child > svg.lucide:first-child {
+  --tuned-icon: url("__ICON_SEARCH__");
+}
+[data-slot="sidebar-inner"] div:has(> div input[type="search"]):has(> div:last-child > button[aria-label]) > div:last-child > button[aria-label]:first-child > svg.lucide {
+  --tuned-icon: url("__ICON_PROJECTS__");
+}
+[data-slot="sidebar-inner"] div:has(> div input[type="search"]):has(> div:last-child > button[aria-label]) > div:last-child > button[aria-label]:last-child > svg.lucide {
+  --tuned-icon: url("__ICON_NEW__");
 }
 
 /* --------------------------------------------------------------------------
