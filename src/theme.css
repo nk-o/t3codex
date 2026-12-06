@@ -216,6 +216,12 @@ li[data-thread-item] + li[data-thread-item] {
 [data-thread-item] [data-sidebar-row]:hover span[dir] ~ :not(:has(button)) {
   display: none !important;
 }
+/* The time and model icon end 4px further from the edge than the hover
+   actions (the empty actions slot still takes a flex gap); pull the slot
+   in so both line up. The actions stay pinned to the slot's right edge. */
+[data-thread-item] [data-sidebar-row] div:has(> span[dir]) + span {
+  margin-left: -4px !important;
+}
 
 /* 1f. Settle and Snooze: icon only, Hugeicons check-circle and alarm clock
    (src/icons). Found by their English accessible names. */
