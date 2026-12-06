@@ -1,5 +1,7 @@
 # T3 Codex
 
+![T3 Codex: T3 Code, as calm as Codex](./docs/banner.png)
+
 A calm, light theme for [T3 Code](https://github.com/pingdotgg/t3code), in the spirit of the Codex and Grok apps.
 
 - A soft grey sidebar with a filled **New** button
