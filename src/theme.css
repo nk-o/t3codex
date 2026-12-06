@@ -1,5 +1,5 @@
 /* ==========================================================================
-   t3codex: custom CSS on top of the stock T3 Code palette.
+   T3 Codex (t3codex): custom CSS on top of the stock T3 Code palette.
    Colors live in the theme's color roles; this file only holds what roles
    cannot express. Every section is independent: delete one to undo it.
    ========================================================================== */
@@ -310,15 +310,24 @@ li[data-thread-item] + li[data-thread-item] {
 }
 
 /* 7b. Settings cards: solid surface, hairline ring and a faint lift instead
-   of a translucent fill with a border */
-[data-slot="settings-group"] {
+   of a translucent fill with a border. Only real cards (the ones the app
+   draws with a border); groups laid flat inside a panel stay flat. */
+[data-slot="settings-group"].border {
   border-color: transparent !important;
   border-radius: 14px !important;
   background-color: var(--card) !important;
   box-shadow: var(--tuned-ring), 0 1px 2px 0 rgb(0 0 0 / 4%), 0 2px 6px 0 rgb(0 0 0 / 2%) !important;
 }
-.dark [data-slot="settings-group"] {
+.dark [data-slot="settings-group"].border {
   box-shadow: var(--tuned-ring), 0 1px 2px 0 rgb(0 0 0 / 30%) !important;
+}
+/* A card inside another card (provider details) sits edge to edge in its
+   pane; draw it flat so it reads as a section, not a card without margins. */
+[data-slot="settings-group"].border [data-slot="settings-group"].border {
+  border-color: transparent !important;
+  border-radius: 0 !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
 }
 
 /* 7c. Settings menu (Codex-like): dark labels and icons instead of grey,

@@ -50,7 +50,7 @@ def main():
     theme = {
         "version": 1,
         "id": THEME_ID,
-        "name": "t3codex",
+        "name": "T3 Codex",
         "appearance": "light",
         "canvas": colors["light"]["canvas"],
         "accent": colors["light"]["accent"],
