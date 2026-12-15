@@ -439,8 +439,8 @@ button[data-v2-item-type="subagent"]:is(:hover, :focus-visible) > svg:last-child
   border-radius: var(--t3x-radius-pill) !important;
 }
 
-/* 3d. Send (and stop) button: the size of the other buttons, thinner arrow */
-[data-chat-composer-form] button.rounded-full {
+/* 3d. Send and stop use square size classes. Text actions are also rounded. */
+[data-chat-composer-form] button.rounded-full:is(.size-8, .h-9.w-9) {
   width: 28px !important;
   height: 28px !important;
 }
